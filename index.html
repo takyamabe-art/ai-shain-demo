@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ケアマネ業務画面（デモ用サンプル）</title>
+<style>
+*{box-sizing:border-box;font-family:"Noto Sans CJK JP",sans-serif}
+body{margin:0;background:#e8edf3;color:#122}
+header{background:#23406b;color:#fff;padding:18px 28px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:28px;margin:0}
+.badge{background:#e0532f;color:#fff;font-size:18px;font-weight:bold;padding:6px 16px;border-radius:999px}
+nav{display:flex;flex-wrap:wrap;gap:10px;padding:16px 24px 0}
+nav button{flex:1;min-width:130px;font-size:20px;font-weight:bold;padding:14px 0;border:3px solid #b9c4d4;background:#fff;border-radius:12px;color:#445;cursor:pointer}
+nav button.on{background:#23406b;color:#fff;border-color:#23406b}
+main{background:#fff;margin:18px 24px;border-radius:18px;padding:26px 34px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.screen{display:none}.screen.on{display:block}
+h2{font-size:30px;margin:0 0 8px;color:#23406b}
+.sub{font-size:19px;color:#5f6978;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:22px}
+th,td{border-bottom:2px solid #e3e8f0;padding:13px 10px;text-align:left}
+th{color:#667}
+.row{display:flex;align-items:center;margin-bottom:16px;gap:14px}
+.row label{width:280px;font-size:22px;font-weight:bold;color:#445}
+label.block{display:block;font-size:21px;font-weight:bold;color:#2e7d4f;margin:16px 0 6px}
+input,select,textarea{flex:1;width:100%;font-size:24px;padding:12px 16px;border:3px solid #b9c4d4;border-radius:12px;background:#fbfcfe;color:#122}
+textarea{height:92px;resize:none}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#2e7d4f;background:#f2fbf5}
+.btn{display:block;margin:20px auto 2px;background:#2e7d4f;color:#fff;border:none;font-size:26px;font-weight:bold;padding:16px 70px;border-radius:16px;cursor:pointer}
+.btn.sub{background:#23406b}.btn.gray{background:#8a94a6}
+.status{text-align:center;font-size:24px;font-weight:bold;color:#2e7d4f;min-height:36px;margin-top:12px}
+.cols{display:flex;gap:14px}.cols>div{flex:1}
+#done{display:none;text-align:center;padding:40px 20px}
+#done .big{font-size:46px;font-weight:bold;color:#2e7d4f}
+tr.new td{background:#e6f5ec;font-weight:bold}
+</style></head><body>
+<header><h1>ケアマネ業務画面</h1><span class="badge">デモ用サンプル</span></header>
+<nav id="mainnav" style="display:none">
+<button id="nav-list" onclick="show('list')">利用者一覧</button>
+<button id="nav-reg" onclick="show('reg')">利用者登録</button>
+<button id="nav-ins" onclick="show('ins')">介護保険情報</button>
+<button id="nav-p1" onclick="show('p1')">第1表</button>
+<button id="nav-p2" onclick="show('p2')">第2表</button>
+<button id="nav-js" onclick="show('js')">実績入力</button>
+</nav>
+<main>
+<section id="scr-login" class="screen on"><h2>ログイン</h2>
+<div class="sub">ログインは人が行います。パスワードはAIに渡しません（デモ用サンプル）</div>
+<div class="row"><label>ログインID</label><input id="login-id" autocomplete="off"></div>
+<div class="row"><label>パスワード</label><input id="login-pw" type="password"></div>
+<button class="btn" id="btn-login" onclick="login()">ログイン</button>
+<div class="status"></div></section>
+
+<section id="scr-list" class="screen"><h2>利用者一覧</h2>
+<table><tr><th>氏名</th><th>要介護度</th><th>認定有効期間（終了）</th></tr>
+<tr><td>鈴木はな様（架空）</td><td>要介護1</td><td>2027年3月31日</td></tr>
+<tr><td>高橋いち様（架空）</td><td>要介護3</td><td>2027年6月30日</td></tr>
+<tr id="newrow" style="display:none;background:#f2fbf5"><td>佐藤ゆき様（架空）</td><td>要介護2</td><td>2027年11月30日</td></tr>
+</table>
+<button class="btn sub" id="btn-new" onclick="show('reg')">＋ 新規利用者を登録</button>
+<div class="status" id="list-status"></div></section>
+
+<section id="scr-reg" class="screen"><h2>利用者登録</h2>
+<div class="row"><label>氏名</label><input id="r1"></div>
+<div class="row"><label>フリガナ</label><input id="r2"></div>
+<div class="row"><label>生年月日</label><input id="r3"></div>
+<div class="row"><label>住所</label><input id="r4"></div>
+<div class="row"><label>電話番号</label><input id="r5"></div>
+<div class="row"><label>担当ケアマネ</label><input id="r6"></div>
+<button class="btn" id="btn-reg" onclick="show('ins')">登録して介護保険情報へ</button>
+<div class="status"></div></section>
+
+<section id="scr-ins" class="screen"><h2>介護保険情報</h2>
+<div class="sub">介護保険証の写真から読み取った内容が入ります（架空データ）</div>
+<div class="row"><label>被保険者番号</label><input id="i1"></div>
+<div class="row"><label>要介護度</label><select id="i2"><option value="">選択してください</option><option>要支援1</option><option>要支援2</option><option>要介護1</option><option>要介護2</option><option>要介護3</option><option>要介護4</option><option>要介護5</option></select></div>
+<div class="row"><label>認定有効期間（開始）</label><input id="i3"></div>
+<div class="row"><label>認定有効期間（終了）</label><input id="i4"></div>
+<div class="row"><label>保険者</label><input id="i5"></div>
+<button class="btn" id="btn-ins" onclick="show('p1')">保存して第1表へ</button>
+<div class="status"></div></section>
+
+<section id="scr-p1" class="screen"><h2>居宅サービス計画書（第1表）</h2>
+<div class="sub">佐藤ゆき様（架空）／要介護2</div>
+<label class="block">利用者及び家族の生活に対する意向</label><textarea id="p1a"></textarea>
+<label class="block">介護認定審査会の意見及びサービスの種類の指定</label><textarea id="p1b"></textarea>
+<label class="block">総合的な援助の方針</label><textarea id="p1c"></textarea>
+<button class="btn" id="btn-p1" onclick="show('p2')">保存して第2表へ</button>
+<div class="status"></div></section>
+
+<section id="scr-p2" class="screen"><h2>居宅サービス計画書（第2表）</h2>
+<div class="sub">佐藤ゆき様（架空）</div>
+<label class="block">生活全般の解決すべき課題（ニーズ）</label><textarea id="p2a"></textarea>
+<label class="block">長期目標</label><input id="p2b">
+<label class="block">短期目標</label><input id="p2c">
+<label class="block">サービス内容</label><input id="p2d">
+<button class="btn" id="btn-p2" onclick="show('js')">保存して実績入力へ</button>
+<div class="status"></div></section>
+
+<section id="scr-js" class="screen"><h2>サービス提供実績の入力</h2>
+<div class="sub">12月分／請求に必要な実績（架空データ）<br>保険区分：介護保険　サービス種類：訪問介護　事業所：○○訪問介護（架空）　提供時間：60分　サービスコード：身体介護（架空）</div>
+<div class="cols">
+<div><label class="block">提供日</label><input id="j1"></div>
+<div><label class="block">サービス</label><input id="j2"></div>
+<div><label class="block">回数</label><input id="j3"></div>
+</div>
+<button class="btn" id="btn-add">実績を追加する</button>
+<table><thead><tr><th>提供日</th><th>事業所</th><th>サービス</th><th>回数</th></tr></thead>
+<tbody id="tbody"></tbody></table>
+<button class="btn gray" id="btn-confirm">確認して確定する</button>
+<div id="done"><div class="big">確定しました ✓</div><p style="font-size:24px">請求に必要な実績入力、完了です（デモ用サンプル）</p></div>
+</section>
+</main>
+<script>
+function login(){document.getElementById('mainnav').style.display='flex';show('list');}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+document.getElementById('scr-'+id).classList.add('on');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+var n=document.getElementById('nav-'+id);if(n)n.classList.add('on');window.scrollTo(0,0);}
+document.getElementById('btn-add').onclick=function(){
+ var tr=document.createElement('tr');tr.className='new';
+ tr.innerHTML='<td>'+j1.value+'</td><td>○○訪問介護（架空）</td><td>'+j2.value+'</td><td>'+j3.value+'</td>';
+ document.getElementById('tbody').appendChild(tr);j1.value='';j3.value='';};
+document.getElementById('btn-confirm').onclick=function(){
+ document.getElementById('done').style.display='block';
+ document.getElementById('btn-confirm').style.display='none';
+ document.getElementById('newrow').style.display='table-row';};
+</script></body></html>
